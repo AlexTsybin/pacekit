@@ -6,11 +6,15 @@ plugins {
     alias(libs.plugins.dokka)
 
     `maven-publish`
+    signing
 }
 
 val pacekitVersion = providers.gradleProperty("pacekitVersion")
 group = "io.github.alextsybin"
 version = pacekitVersion.get()
+
+val sourceRef = providers.gradleProperty("sourceRef")
+    .orElse("main")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_11
@@ -48,10 +52,12 @@ dokka {
             localDirectory.set(file("src/main/kotlin"))
 
             remoteUrl.set(
-                URI(
-                    "https://github.com/AlexTsybin/pacekit/" +
-                            "blob/main/pacekit/src/main/kotlin"
-                )
+                sourceRef.map { ref ->
+                    URI(
+                        "https://github.com/AlexTsybin/pacekit/" +
+                                "blob/$ref/pacekit/src/main/kotlin"
+                    )
+                }
             )
 
             remoteLineSuffix.set("#L")
@@ -124,6 +130,24 @@ publishing {
                 }
             }
         }
+    }
+
+    repositories {
+        if (providers.gradleProperty("signArtifacts").orNull == "true") {
+            maven {
+                name = "centralStaging"
+                url = uri(
+                    layout.buildDirectory.dir("central-staging")
+                )
+            }
+        }
+    }
+}
+
+signing {
+    if (providers.gradleProperty("signArtifacts").orNull == "true") {
+        useGpgCmd()
+        sign(publishing.publications["mavenJava"])
     }
 }
 
