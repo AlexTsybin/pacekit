@@ -1,8 +1,10 @@
 # PaceKit
 
 [![CI](https://github.com/AlexTsybin/pacekit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AlexTsybin/pacekit/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.alextsybin/pacekit)](https://central.sonatype.com/artifact/io.github.alextsybin/pacekit)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Kotlin/JVM](https://img.shields.io/badge/Kotlin-JVM-7F52FF)](https://kotlinlang.org/)
+[![Documentation](https://img.shields.io/badge/docs-Dokka-blue)](https://alextsybin.github.io/pacekit/)
 
 
 PaceKit is a lightweight, type-safe Kotlin/JVM library for running pace, speed, distance conversions, and estimated finish time calculations.
@@ -19,23 +21,13 @@ Designed for Android and other Kotlin/JVM applications, it uses Kotlin value cla
 
 ## Installation
 
-PaceKit is in early development. Version `0.1.0` is not yet available on Maven Central.
+PaceKit is available on Maven Central.
 
-To try it locally, clone the repository and publish the library to Maven Local:
-
-```bash
-git clone https://github.com/AlexTsybin/pacekit.git
-cd pacekit
-./gradlew :pacekit:publishToMavenLocal
-```
-
-In your consumer project's `settings.gradle.kts`, add the following inside the existing dependency repositories block (`dependencyResolutionManagement.repositories`):
+Make sure Maven Central is included in your repositories:
 
 ```kotlin
-mavenLocal {
-    content {
-        includeModule("io.github.alextsybin", "pacekit")
-    }
+repositories {
+    mavenCentral()
 }
 ```
 
@@ -47,7 +39,8 @@ dependencies {
 }
 ```
 
-PaceKit is compiled with Kotlin 2.2.10 and targets JVM 11 bytecode. Building the repository also requires an environment compatible with its Gradle wrapper and Android demo module.
+PaceKit is compiled with Kotlin 2.2.10 and targets
+JVM 11 bytecode.
 
 ## Usage
 
@@ -148,6 +141,10 @@ The public API is documented with KDoc and includes usage samples. Generate the 
 ```
 
 Open `pacekit/build/dokka/html/index.html` in your browser.
+
+The API reference is available online:
+
+[PaceKit API Documentation](https://alextsybin.github.io/pacekit/)
 
 ## Development
 
