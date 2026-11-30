@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signing:
+    name: Build signed publication
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    environment: release-signing
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Run unit tests
+        run: ./gradlew :pacekit:test
+
+      - name: Check binary compatibility
+        run: ./gradlew :pacekit:checkLegacyAbi
+
+      - name: Build signed bundle
+        env:
+          ORG_GRADLE_PROJECT_signingKey: ${{ secrets.GPG_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingKeyId: ${{ secrets.GPG_SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.GPG_SIGNING_PASSWORD }}
+        run: |
+          ./gradlew :pacekit:centralBundle \
+            -PsignArtifacts=true \
+            -PciSigning=true \
+            -PsourceRef="$GITHUB_SHA" \
+            --no-configuration-cache \
+            --no-daemon
+
+      - name: Upload signed bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: pacekit-signed-bundle
+          path: pacekit/build/pacekit-*-bundle.zip
+          retention-days: 7
+          if-no-files-found: error
