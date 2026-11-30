@@ -151,6 +151,27 @@ signing {
     }
 }
 
+if (providers.gradleProperty("signArtifacts").orNull == "true") {
+    tasks.register<Zip>("centralBundle") {
+        group = "publishing"
+        description = "Creates a Maven Central publication bundle"
+
+        dependsOn("publishMavenJavaPublicationToCentralStagingRepository")
+
+        archiveFileName.set("pacekit-${project.version}-bundle.zip")
+
+        destinationDirectory.set(layout.buildDirectory)
+
+        from(layout.buildDirectory.dir("central-staging")) {
+            include(
+                "io/github/alextsybin/pacekit/" +
+                        "${project.version}/pacekit-${project.version}*"
+            )
+            exclude("**/*.asc.*")
+        }
+    }
+}
+
 tasks.named<Jar>("sourcesJar") {
     from("src/test/kotlin") {
         include("io/github/alextsybin/pacekit/samples/**")
