@@ -10,6 +10,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
+### Changed
+
+- Automated Maven Central publishing via GitHub Actions.
+- Automated artifact signing using a dedicated GPG signing subkey.
+- Automated creation of GitHub releases.
+- Release documentation links are pinned to the corresponding Git commit.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
@@ -23,5 +32,6 @@ and this project adheres to
 - Public API documentation with usage examples.
 - Kotlin/JVM library targeting Java 11 bytecode.
 
-  [Unreleased]: https://github.com/AlexTsybin/pacekit/compare/v0.1.0...HEAD
+  [Unreleased]: https://github.com/AlexTsybin/pacekit/compare/v0.1.1...HEAD
   [0.1.0]: https://github.com/AlexTsybin/pacekit/releases/tag/v0.1.0
+  [0.1.1]: https://github.com/AlexTsybin/pacekit/compare/v0.1.0...v0.1.1
