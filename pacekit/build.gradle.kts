@@ -146,7 +146,32 @@ publishing {
 
 signing {
     if (providers.gradleProperty("signArtifacts").orNull == "true") {
-        useGpgCmd()
+
+        if (providers.gradleProperty("ciSigning").orNull == "true") {
+
+            val signingKeyId = providers
+                .gradleProperty("signingKeyId").get()
+
+            val signingKey = providers
+                .gradleProperty("signingKey").get()
+
+            val signingPassword = providers
+                .gradleProperty("signingPassword").get()
+
+            require(signingKeyId.isNotBlank())
+            require(signingKey.isNotBlank())
+            require(signingPassword.isNotBlank())
+
+            useInMemoryPgpKeys(
+                signingKeyId,
+                signingKey,
+                signingPassword
+            )
+
+        } else {
+            useGpgCmd()
+        }
+
         sign(publishing.publications["mavenJava"])
     }
 }
