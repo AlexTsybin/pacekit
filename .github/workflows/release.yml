@@ -2,6 +2,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_to_central:
+        description: "Upload bundle to Maven Central"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -58,3 +63,44 @@ jobs:
           path: pacekit/build/pacekit-*-bundle.zip
           retention-days: 7
           if-no-files-found: error
+
+      - name: Upload to Maven Central
+        if: inputs.upload_to_central
+        shell: bash
+        env:
+          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          TOKEN=$(printf '%s:%s' \
+            "$SONATYPE_USERNAME" \
+            "$SONATYPE_PASSWORD" | base64 -w 0)
+
+          echo "::add-mask::$TOKEN"
+
+          shopt -s nullglob
+          bundles=(pacekit/build/pacekit-*-bundle.zip)
+
+          if [ "${#bundles[@]}" -ne 1 ]; then
+            echo "Expected exactly one publication bundle"
+            exit 1
+          fi
+
+          BUNDLE="${bundles[0]}"
+
+          DEPLOYMENT_ID=$(curl \
+            --fail-with-body \
+            --silent \
+            --show-error \
+            --connect-timeout 30 \
+            --max-time 120 \
+            --request POST \
+            --header "Authorization: Bearer $TOKEN" \
+            --form "bundle=@$BUNDLE;type=application/octet-stream" \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED")
+
+          echo "Deployment ID: $DEPLOYMENT_ID"
+
+          echo "Maven Central deployment: $DEPLOYMENT_ID" \
+            >> "$GITHUB_STEP_SUMMARY"
